@@ -763,8 +763,8 @@ pub fn tag_matches(
             return false;
         }
     }
-    if !any_of.is_empty() && !any_of.iter().any(|want| set.contains(&want.to_lowercase())) {
-        return false;
+    if !any_of.is_empty() {
+        return any_of.iter().any(|want| set.contains(&want.to_lowercase()));
     }
     true
 }
