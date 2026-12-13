@@ -1,24 +1,26 @@
 # kpass
 
 [![CI](https://github.com/irasikhin/kpass/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/irasikhin/kpass/actions/workflows/ci.yml?query=branch%3Amain)
-[![Coverage](https://img.shields.io/badge/coverage-88.2%25-brightgreen.svg)](#testing)
-[![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go)](https://go.dev/)
+[![Rust](https://img.shields.io/badge/Rust-1.85+-000000?logo=rust)](https://www.rust-lang.org/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Another CLI for [KeePass](https://keepass.info/), built vibe-coding style:
 human designs, AI drives.
 
-> ⚠️ **Pre-1.0.** CLI flags, config schema, on-disk layout and the Go
-> module API may change between minor versions until 1.0. Always back up
-> your `.kdbx` file before destructive operations.
+> ⚠️ **Pre-1.0.** CLI flags, config schema and on-disk layout may change
+> between minor versions until 1.0. Always back up your `.kdbx` file before
+> destructive operations.
 
 > Vibe-coded by Claude Opus, DeepSeek, and GPT.
+
+KDBX 3.1 and 4 files are read; databases are written as KDBX 4. A KDBX 3.1
+file is upgraded on its first save (a timestamped `.bak` is written first).
 
 ## Install
 
 ```bash
-nix profile install github:irasikhin/kpass             # Nix (bundles fzf, xclip, wl-clipboard)
-go install github.com/irasikhin/kpass/cmd/kpass@latest # Go
+nix profile install github:irasikhin/kpass   # Nix (bundles fzf, xclip, wl-clipboard)
+cargo install --path .                       # Cargo
 ```
 
 Or grab a [pre-built binary](https://github.com/irasikhin/kpass/releases).
@@ -73,30 +75,11 @@ or Windows Credential Manager — instead of the plaintext session cache.
 ## Testing
 
 ```bash
-go test ./...                                 # run all tests
-go test ./... -cover                          # with line coverage per package
-go test ./... -coverprofile=cov.out           # write a profile
-go tool cover -func=cov.out | tail -1         # total coverage
-go tool cover -html=cov.out -o cov.html       # browseable report
+cargo test --all-targets                # unit + integration tests
+cargo fmt --all -- --check              # formatting
+cargo clippy --all-targets -- -D warnings
+cargo build --release                   # optimized binary at target/release/kpass
 ```
-
-Current coverage: **88.2%** total. Per package:
-
-| Package              | Coverage |
-| -------------------- | -------- |
-| `cmd/kpass`          | 100.0%   |
-| `internal/cache`     | 100.0%   |
-| `internal/clip`      | 100.0%   |
-| `internal/color`     | 100.0%   |
-| `internal/config`    | 100.0%   |
-| `internal/db`        | 100.0%   |
-| `internal/editor`    | 100.0%   |
-| `internal/otp`       | 100.0%   |
-| `internal/picker`    | 100.0%   |
-| `internal/pwgen`     | 100.0%   |
-| `internal/runtimex`  | 100.0%   |
-| `internal/tree`      | 100.0%   |
-| `internal/cli`       | 80.8%    |
 
 ## License
 

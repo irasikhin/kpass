@@ -1,15 +1,13 @@
 *.kdbx
 
-# Go
-/kpass
-/cmd/kpass/kpass
+# Rust build output
+/target
 /result
 /dist
 
 # Cache & tools
 /.direnv
 /.pre-commit-cache
-/.golangci-lint-cache
 
 # Editor / tooling state
 /.claude/

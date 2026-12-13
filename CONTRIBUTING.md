@@ -6,7 +6,7 @@ make releases reliable; please skim before opening a PR.
 ## Local setup
 
 ```bash
-nix develop                 # Go toolchain
+nix develop                 # Rust toolchain
 
 # One-time: install pre-commit hooks (format, lint, test, commit-msg)
 pip install pre-commit      # or: nix profile install nixpkgs#pre-commit
@@ -14,22 +14,22 @@ pre-commit install
 pre-commit install --hook-type commit-msg
 
 # Manual runs
-go test ./...               # unit + integration tests
-go vet ./...                # static analysis
-golangci-lint run ./...     # full lint suite (config in .golangci.yml)
+cargo test --all-targets    # unit + integration tests
+cargo fmt --all             # formatting (rustfmt)
+cargo clippy --all-targets -- -D warnings
 nix flake check --no-build  # Nix flake evaluation
 nix build .#kpass --no-link # Nix package build
-pre-commit run --all-files # all hooks at once
-go build ./cmd/kpass        # local binary
+pre-commit run --all-files  # all hooks at once
+cargo build --release       # local binary at target/release/kpass
 ```
 
 ## Code quality tools
 
 | Tool | Purpose | Config |
 |------|---------|--------|
-| `gofmt` / `goimports` | Formatting + import ordering | — |
-| `go vet` | Built-in static analysis | — |
-| `golangci-lint` | Mega-linter (50+ checks) | `.golangci.yml` |
+| `rustfmt` | Formatting | — |
+| `clippy` | Lints (warnings are denied) | — |
+| `cargo test` | Unit + integration tests | — |
 | `pre-commit` | Git hooks framework | `.pre-commit-config.yaml` |
 | `commit-msg` hook | Conventional Commits validator | `scripts/git-hooks/commit-msg` |
 
@@ -98,7 +98,7 @@ Subject line rules:
 1. Branch off `main`.
 2. Group related changes into focused commits — `git rebase -i` to squash
    work-in-progress commits before opening the PR.
-3. Ensure `go test ./...` and `go vet ./...` are clean.
+3. Ensure `cargo test --all-targets`, `cargo clippy --all-targets -- -D warnings` and `cargo fmt --all -- --check` are clean.
 4. Open the PR; CI runs the matrix build + tests.
 5. Maintainers merge; do not self-merge unless explicitly invited.
 
@@ -148,17 +148,19 @@ for each tag and publishes a GitHub Release with the changelog section.
 Before pushing the release tag, verify:
 
 * `git status --short` is clean.
-* `go test ./...`, `go vet ./...`, `golangci-lint run ./...`,
-  `nix flake check --no-build`, and `nix build .#kpass --no-link` pass.
+* `cargo test --all-targets`, `cargo clippy --all-targets -- -D warnings`,
+  `cargo fmt --all -- --check`, `nix flake check --no-build`, and
+  `nix build .#kpass --no-link` pass.
 * `CHANGELOG.md` has the intended section and `nix/package.nix` matches the tag.
-* After publishing, smoke-test `go install github.com/irasikhin/kpass/cmd/kpass@latest`
+* After publishing, smoke-test `cargo install --git https://github.com/irasikhin/kpass`
   and `nix profile install github:irasikhin/kpass`.
 
 ## Style
 
-* Run `gofmt` (your editor probably does). No imports of `goimports`-style
-  groups beyond stdlib / third-party / local.
-* Prefer small, narrow types over large structs that grow over time.
-* New flags must be wired into kong (`internal/cli/commands.go` for globals,
-  per-command struct elsewhere) and documented via the struct tag — kong
-  generates the help.
+* Run `cargo fmt --all` (your editor probably does). Keep clippy clean.
+* Prefer small, narrow types over large structs that grow over time; use
+  `?` for fallible operations and return `anyhow::Result` at command
+  boundaries.
+* New flags must be wired into the clap derive structs in `src/cli/`
+  (globals live on `Cli`, per-command options on the command struct) and
+  documented via the `help` attribute — clap generates the help.
