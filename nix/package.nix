@@ -1,5 +1,5 @@
 { lib
-, buildGoModule
+, rustPlatform
 , makeWrapper
 , fzf
 , xclip
@@ -8,20 +8,22 @@
 
 let
   pname = "kpass";
-  version = "0.4.0";
+  version = "0.5.0";
 in
-buildGoModule {
+rustPlatform.buildRustPackage {
   inherit pname version;
 
-  src = lib.cleanSource ./..;
+  src = lib.cleanSourceWith {
+    src = lib.cleanSource ./..;
+    filter = path: _type:
+      let base = baseNameOf (toString path); in
+      !(builtins.elem base [ "target" "dist" ".direnv" ]);
+  };
 
-  vendorHash = "sha256-29hIPcFBTX6Hc7uM9gRK478rC2OQJL6/OHTlgDRVkXU=";
+  cargoLock.lockFile = ../Cargo.lock;
 
-  subPackages = [ "cmd/kpass" ];
-
-  ldflags = [ "-s" "-w" "-X" "main.version=v${version}" ];
-
-  doCheck = true;
+  # Baked into `kpass --version` via option_env! at compile time.
+  KPASS_VERSION = "v${version}";
 
   nativeBuildInputs = [ makeWrapper ];
 
