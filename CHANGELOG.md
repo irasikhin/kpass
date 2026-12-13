@@ -8,6 +8,39 @@ All notable changes to this project are documented here. Format based on
 [Conventional Commits](https://www.conventionalcommits.org/) — please write
 commit messages with that in mind. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
+## [0.5.0] — 2026-12-13
+
+### Changed
+
+- rewritten in Rust (clap + the `keepass` crate); the CLI, config schema and
+  on-disk layout are unchanged
+- KDBX 3.1 databases are read and upgraded to KDBX 4 on their next save,
+  after the usual timestamped `.bak`
+- the Go module API is gone
+
+### Added
+
+- add a Rust implementation of the kpass CLI (c77e73a)
+- make the Rust implementation the only one (6d05775)
+
+### Docs
+
+- drop the unreleased stub before v0.5.0 (1191c8a)
+
+### Build
+
+- bump actions/checkout from 4 to 6 (70d0b9c)
+- package the Rust implementation (4c6c230)
+
+### CI
+
+- test and release the Rust binary (1993f8f)
+
+### Style
+
+- satisfy clippy::needless_bool on newer toolchains (e50ef86)
+
+
 ## [0.4.0] — 2026-06-08
 
 ### Added
@@ -251,3 +284,4 @@ until 1.0.
 [0.3.1]: https://github.com/irasikhin/kpass/compare/v0.3.0...v0.3.1
 [0.3.2]: https://github.com/irasikhin/kpass/compare/v0.3.1...v0.3.2
 [0.4.0]: https://github.com/irasikhin/kpass/compare/v0.3.2...v0.4.0
+[0.5.0]: https://github.com/irasikhin/kpass/compare/v0.4.0...v0.5.0
