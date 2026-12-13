@@ -35,10 +35,11 @@
 
         devShells.default = pkgs.mkShell {
           packages = [
-            pkgs.go
-            pkgs.gopls
-            pkgs.gotools
-            pkgs.delve
+            pkgs.cargo
+            pkgs.rustc
+            pkgs.rustfmt
+            pkgs.clippy
+            pkgs.rust-analyzer
             pkgs.fzf
             pkgs.xclip
             pkgs.wl-clipboard
