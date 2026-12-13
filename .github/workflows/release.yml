@@ -45,8 +45,8 @@ jobs:
       - name: Verify tag matches package versions
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          pkg_version=$(grep -oP 'version\s*=\s*"\K[^"]+' nix/package.nix | head -1)
-          cargo_version=$(grep -oP '^version = "\K[^"]+' Cargo.toml | head -1)
+          pkg_version=$(sed -n 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' nix/package.nix | head -1)
+          cargo_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -1)
           if [ "$tag" != "$pkg_version" ]; then
             echo "Tag $GITHUB_REF_NAME does not match package.nix version $pkg_version" >&2
             exit 1
