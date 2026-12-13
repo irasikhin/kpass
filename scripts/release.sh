@@ -235,9 +235,21 @@ if ! grep -qE "version\s*=\s*\"${new_version}\";" nix/package.nix; then
   exit 1
 fi
 
+# Keep the Cargo package version in lockstep with the tag.
+sed -i -E "s/^version = \"[^\"]+\"/version = \"${new_version}\"/" Cargo.toml
+
+if ! grep -qE "^version = \"${new_version}\"" Cargo.toml; then
+  echo "error: failed to update version in Cargo.toml." >&2
+  exit 1
+fi
+
+# Refresh the workspace package version inside Cargo.lock so `--locked`
+# builds (Nix and CI) keep working against the bumped Cargo.toml.
+cargo update --workspace --offline >/dev/null
+
 # --- Commit + tag -----------------------------------------------------------
 
-git add CHANGELOG.md nix/package.nix
+git add CHANGELOG.md nix/package.nix Cargo.toml Cargo.lock
 git commit -m "chore(release): ${new_tag}"
 git tag -a "${new_tag}" -m "${new_tag}"
 

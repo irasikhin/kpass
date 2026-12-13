@@ -8,6 +8,14 @@ All notable changes to this project are documented here. Format based on
 [Conventional Commits](https://www.conventionalcommits.org/) — please write
 commit messages with that in mind. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
+## [Unreleased]
+
+### Changed
+
+- rewritten in Rust (clap + the `keepass` crate); the CLI, config schema and
+  on-disk layout are unchanged, and KDBX 3.1 files are upgraded to KDBX 4 on
+  their first save
+
 ## [0.4.0] — 2026-06-08
 
 ### Added
